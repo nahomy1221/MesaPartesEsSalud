@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa de Partes - EsSalud</title>
+<style>
+:root { --azul: #005A9C; --fondo: #d4d0c8; }
+body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: var(--fondo); margin: 0; font-size: 13px; }
+.header { background: #fff; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid var(--azul); box-shadow: 0 2px 4px rgba(0,0,0,.1); }
+.header-left { display: flex; align-items: center; }
+.logo-img { height: 60px; margin-right: 20px; }
+.header h1 { margin: 0; font-size: 22px; color: var(--azul); }
+.container { display: flex; padding: 20px; gap: 20px; max-width: 1280px; margin: 0 auto; align-items: flex-start; }
+.panel { background: #f0f0f0; border: 1px solid #999; border-radius: 3px; box-shadow: 2px 2px 5px rgba(0,0,0,.1); }
+.panel-header { background: linear-gradient(#f5f5f5, #e4e2e0); padding: 6px 10px; font-weight: bold; color: var(--azul); border-bottom: 1px solid #ccc; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.panel-body { padding: 15px; background: #fff; }
+.form-group { margin-bottom: 14px; display: flex; flex-direction: column; }
+.form-group label { margin-bottom: 5px; color: #333; font-weight: bold; }
+input, select { padding: 6px; border: 1px solid #7a7a7a; font-family: inherit; font-size: 13px; }
+.btn { padding: 7px 15px; border: 1px solid #707070; background: linear-gradient(#f9f9f9, #e1e1e1); cursor: pointer; font-family: inherit; font-size: 13px; border-radius: 2px; }
+.btn:hover { background: linear-gradient(#fff, #d1d1d1); }
+.btn-chico { padding: 3px 9px; }
+.btn-primary, .btn-ayuda { border-color: var(--azul); color: #fff; background: linear-gradient(#0073c6, var(--azul)); font-weight: bold; }
+.btn-ayuda { padding: 8px 15px; border-radius: 3px; }
+.btn-rojo { color: #b00020; }
+table { width: 100%; border-collapse: collapse; border: 1px solid #999; }
+th { background: #e4e2e0; border: 1px solid #999; padding: 7px; text-align: left; color: #333; }
+td { border: 1px solid #ccc; padding: 7px; background: #fff; vertical-align: top; }
+.barra { padding: 8px 10px; background: #f5f5f5; border-bottom: 1px solid #ccc; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.barra label { font-weight: bold; }
+.pie { text-align: right; padding: 10px; background: #e4e2e0; border-top: 1px solid #ccc; display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+.alerta { background: #f8d7da; border: 1px solid #f5c6cb; padding: 8px 10px; color: #721c24; font-weight: bold; margin: 8px 10px 0; }
+#msg { margin: 8px 10px 0; padding: 8px 10px; display: none; font-weight: bold; }
+#msg.ok { display: block; background: #d1e7dd; border: 1px solid #badbcc; color: #0f5132; }
+#msg.error { display: block; background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+#sim { margin: 8px 10px 0; padding: 6px 10px; background: #fff3cd; border: 1px solid #ffe69c; color: #664d03; display: none; align-items: center; gap: 10px; }
+.vencido { color: #b00020; font-weight: bold; }
+.dni { font-family: monospace; }
+.historial { background: #f5f5f5; font-size: 12px; line-height: 1.6; }
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); justify-content: center; align-items: center; }
+.modal-window { background: #f0f0f0; width: 520px; max-width: 94vw; max-height: 90vh; overflow: auto; border: 1px solid var(--azul); box-shadow: 0 4px 15px rgba(0,0,0,.4); }
+.modal-title { background: var(--azul); color: #fff; padding: 8px 12px; font-weight: bold; display: flex; justify-content: space-between; }
+.modal-content { padding: 16px 20px; background: #fff; line-height: 1.6; }
+.modal-content h4 { color: var(--azul); margin: 10px 0 2px; }
+.modal-content p { margin: 0; }
+.modal-footer { padding: 10px 20px; text-align: right; }
+@media (max-width: 900px) { .container { flex-direction: column; align-items: stretch; } .panel.izq { flex: none !important; } }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-left"><img class="logo-img" src="essalud.avif" alt="Logo EsSalud"><h1>Sistema de Mesa de Partes</h1></div>
+  <button class="btn-ayuda" id="btnAyuda">Ayuda / Manual</button>
+</div>
+
+<div class="container">
+  <div class="panel izq" style="flex: 0 0 340px;">
+    <div class="panel-header">Registrar Nuevo Expediente</div>
+    <div class="panel-body">
+      <div class="form-group"><label for="tipo">Tipo de Trámite:</label>
+        <select id="tipo">
+          <option value="Subsidio">Subsidio por Incapacidad (15 días)</option>
+          <option value="Reclamo">Reclamo por Demora (10 días)</option>
+          <option value="HistoriaClinica">Copia de Historia Clínica (5 días)</option>
+        </select></div>
+      <div class="form-group"><label for="dni">DNI del Asegurado:</label><input id="dni" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="Ej: 12345678"></div>
+      <div class="form-group"><label for="nombre">Nombre Completo:</label><input id="nombre" autocomplete="off" placeholder="Ej: Maria Quispe"></div>
+      <div class="form-group"><label for="detalle" id="lblDetalle">Detalle / Motivo:</label><input id="detalle" autocomplete="off"></div>
+      <div style="text-align:right"><button class="btn btn-primary" id="btnGrabar">Grabar Expediente</button></div>
+      <p style="font-size:12px;color:#555">Datos ficticios. El DNI se valida y solo se conserva enmascarado y como huella HMAC (Ley N.° 29733).</p>
+    </div>
+  </div>
+
+  <div class="panel" style="flex: 1; min-width: 0;">
+    <div class="panel-header"><span>Bandeja de Expedientes</span>
+      <span><input id="buscar" autocomplete="off" placeholder="Buscar código (ESS-001)" style="width:170px">
+      <button class="btn btn-chico" id="btnBuscar">Buscar</button>
+      <button class="btn btn-chico" id="btnTodos">Ver todos</button></span></div>
+    <div class="barra">
+      <label for="area">Derivar a:</label>
+      <select id="area"><option>Área legal</option><option>Área médica</option><option>Prestaciones económicas</option></select>
+      <label for="resp">Responsable:</label><input id="resp" value="Mesa de Partes" style="width:140px">
+    </div>
+    <div id="msg" role="status"></div>
+    <div id="sim"><span id="simTxt"></span><button class="btn btn-chico" id="btnHoy">Volver a hoy</button></div>
+    <div id="alertas"></div>
+    <div style="padding:10px; overflow-x:auto">
+      <table><thead><tr><th>Código</th><th>Trámite</th><th>Asegurado</th><th>DNI</th><th>Estado</th><th>Fecha límite</th><th>Acciones</th></tr></thead>
+      <tbody id="tabla"></tbody></table>
+    </div>
+    <div class="pie">
+      <button class="btn" id="btnDemo">Cargar datos de demostración</button>
+      <button class="btn" id="btnRep">Ver Reportes</button>
+      <button class="btn" id="btnGuardar">Guardar en JSON</button>
+      <span><input id="dias" type="number" min="0" value="30" style="width:60px"> días
+      <button class="btn" id="btnSim">Simular paso del tiempo</button></span>
+      <button class="btn btn-rojo" id="btnLimpiar">Limpiar Sistema</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal-window">
+    <div class="modal-title"><span id="modalTitulo"></span><span id="modalX" style="cursor:pointer">✕</span></div>
+    <div class="modal-content" id="modalCuerpo"></div>
+    <div class="modal-footer"><button class="btn" id="modalOk">Aceptar</button></div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const ayudaTipo = { Subsidio: ['Días de incapacidad:', 'Ej: 20 (solo el número)', 'number'], Reclamo: ['Motivo del reclamo:', 'Ej: Demora en la atención', 'text'], HistoriaClinica: ['Número de historia clínica:', 'Ej: HC-12345', 'text'] };
+const siguiente = { Recibido: 'derivar', Derivado: 'atender', Atendido: 'archivar' };
+const nombreAccion = { derivar: 'Derivar', atender: 'Atender', archivar: 'Archivar' };
+let fechaSim = null;       // fecha simulada (yyyy-mm-dd) o null = hoy
+const mostradas = new Set();
+
+function el(tag, texto, clase) { const e = document.createElement(tag); if (texto !== undefined) e.textContent = texto; if (clase) e.className = clase; return e; }
+const dia = (iso) => iso.substring(0, 10);
+const q = () => (fechaSim ? '?hoy=' + fechaSim : '');
+
+function aviso(texto, tipo) {
+  const c = $('msg'); c.textContent = texto; c.className = tipo;
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => { c.className = ''; }, 6000);
+}
+async function api(url, metodo = 'GET', cuerpo = null) {
+  const op = { method: metodo, headers: {} };
+  if (cuerpo !== null) { op.headers['Content-Type'] = 'application/json'; op.body = JSON.stringify(cuerpo); }
+  const r = await fetch(url, op);
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Error ' + r.status);
+  return d;
+}
+function modal(titulo, cuerpo) { $('modalTitulo').textContent = titulo; $('modalCuerpo').replaceChildren(cuerpo); $('modal').style.display = 'flex'; }
+const cerrar = () => { $('modal').style.display = 'none'; };
+
+function cambiarDetalle() {
+  const [etiqueta, ejemplo, tipo] = ayudaTipo[$('tipo').value];
+  $('lblDetalle').textContent = etiqueta; $('detalle').placeholder = ejemplo; $('detalle').type = tipo; $('detalle').value = '';
+}
+
+function pintar(lista) {
+  const tb = $('tabla'); tb.replaceChildren();
+  if (lista.length === 0) { const tr = el('tr'); const td = el('td', 'No hay expedientes registrados.'); td.colSpan = 7; td.style.textAlign = 'center'; tr.appendChild(td); tb.appendChild(tr); return; }
+  lista.forEach((e) => {
+    const tr = el('tr');
+    const c = el('td'); c.appendChild(el('b', e.codigo)); tr.appendChild(c);
+    tr.appendChild(el('td', e.tipo + ' · ' + e.detalle));
+    tr.appendChild(el('td', e.asegurado));
+    tr.appendChild(el('td', e.dniEnmascarado, 'dni'));
+    const colores = { Recibido: '#005A9C', Derivado: '#b8860b', Atendido: '#008000', Archivado: '#666' };
+    const es = el('td', e.estado); es.style.color = colores[e.estado]; es.style.fontWeight = 'bold'; tr.appendChild(es);
+    tr.appendChild(el('td', dia(e.fechaLimite) + (e.vencido ? ' (vencido)' : ''), e.vencido ? 'vencido' : ''));
+    const ac = el('td'); const a = siguiente[e.estado];
+    if (a) { const b = el('button', nombreAccion[a], 'btn btn-chico'); b.addEventListener('click', () => operar(e.codigo, a)); ac.appendChild(b); ac.append(' '); }
+    const h = el('button', 'Historial', 'btn btn-chico'); h.addEventListener('click', () => historial(tr, e)); ac.appendChild(h);
+    tr.appendChild(ac); tb.appendChild(tr);
+  });
+}
+function historial(fila, e) {
+  const sig = fila.nextElementSibling;
+  if (sig && sig.dataset.h === e.codigo) { sig.remove(); return; }
+  const tr = el('tr'); tr.dataset.h = e.codigo; const td = el('td'); td.colSpan = 7; td.className = 'historial';
+  e.historial.forEach((m) => td.appendChild(el('div', dia(m.fecha) + ' · ' + m.estado + ' · ' + m.responsable + ' · ' + m.observacion)));
+  tr.appendChild(td); fila.after(tr);
+}
+async function cargar() { $('buscar').value = ''; pintar(await api('/api/expedientes' + q())); }
+
+async function operar(codigo, accion) {
+  try {
+    const cuerpo = accion === 'derivar' ? { area: $('area').value } : { responsable: $('resp').value };
+    const e = await api('/api/expedientes/' + encodeURIComponent(codigo) + '/' + accion, 'POST', cuerpo);
+    aviso(e.codigo + ' ahora está ' + e.estado + '.', 'ok'); await cargar();
+  } catch (err) { aviso(err.message, 'error'); }
+}
+
+function alertaEnVivo(a) {
+  const clave = a.codigo + '|' + a.diasDeRetraso; if (mostradas.has(clave)) return; mostradas.add(clave);
+  $('alertas').appendChild(el('div', '¡ALERTA! El expediente ' + a.codigo + ' (' + a.tipo + ') ha superado su plazo por ' + a.diasDeRetraso + ' días.', 'alerta'));
+}
+new EventSource('/api/alertas').onmessage = (e) => alertaEnVivo(JSON.parse(e.data));   // evento del servidor en tiempo real
+
+$('tipo').addEventListener('change', cambiarDetalle);
+$('btnGrabar').addEventListener('click', async () => {
+  try {
+    const e = await api('/api/expedientes', 'POST', { tipo: $('tipo').value, dni: $('dni').value, nombre: $('nombre').value, detalle: $('detalle').value });
+    aviso('Expediente ' + e.codigo + ' registrado. DNI guardado como ' + e.dniEnmascarado + '.', 'ok');
+    $('dni').value = ''; $('nombre').value = ''; $('detalle').value = ''; await cargar();
+  } catch (err) { aviso(err.message, 'error'); }
+});
+$('btnBuscar').addEventListener('click', async () => {
+  const c = $('buscar').value.trim(); if (!c) return cargar();
+  try { pintar([await api('/api/expedientes/' + encodeURIComponent(c) + q())]); } catch (err) { aviso(err.message, 'error'); }
+});
+$('btnTodos').addEventListener('click', () => cargar().catch((x) => aviso(x.message, 'error')));
+$('btnDemo').addEventListener('click', async () => { try { const r = await api('/api/demo', 'POST'); aviso('Se cargaron ' + r.cantidad + ' expedientes ficticios.', 'ok'); await cargar(); } catch (x) { aviso(x.message, 'error'); } });
+$('btnGuardar').addEventListener('click', async () => { try { const r = await api('/api/guardar', 'POST'); aviso('Se guardaron ' + r.cantidad + ' expedientes en JSON, sin DNI completo.', 'ok'); } catch (x) { aviso(x.message, 'error'); } });
+
+$('btnSim').addEventListener('click', async () => {
+  try {
+    const h = new Date(); h.setDate(h.getDate() + (parseInt($('dias').value, 10) || 0));
+    fechaSim = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0');
+    $('alertas').replaceChildren(); mostradas.clear();
+    const r = await api('/api/verificar-plazos?hoy=' + fechaSim, 'POST');
+    r.alertas.forEach(alertaEnVivo);
+    $('simTxt').textContent = 'Vista simulada al ' + fechaSim + ' (+' + ($('dias').value || 0) + ' días).'; $('sim').style.display = 'flex';
+    aviso(r.alertas.length + ' alerta(s) de plazo vencido.', r.alertas.length ? 'error' : 'ok'); await cargar();
+  } catch (x) { aviso(x.message, 'error'); }
+});
+$('btnHoy').addEventListener('click', async () => { fechaSim = null; $('sim').style.display = 'none'; $('alertas').replaceChildren(); mostradas.clear(); await cargar(); });
+$('btnLimpiar').addEventListener('click', async () => {
+  if (!confirm('¿Borrar todos los expedientes del sistema?')) return;
+  try { await api('/api/reiniciar', 'POST'); fechaSim = null; $('sim').style.display = 'none'; $('alertas').replaceChildren(); mostradas.clear(); aviso('Sistema limpio.', 'ok'); await cargar(); } catch (x) { aviso(x.message, 'error'); }
+});
+
+$('btnRep').addEventListener('click', async () => {
+  try {
+    const r = await api('/api/reportes' + q()); const d = el('div');
+    const linea = (t, v) => { const p = el('p'); p.appendChild(el('b', t + ': ')); p.append(String(v)); d.appendChild(p); };
+    linea('Total de expedientes', r.total); linea('Pendientes', r.pendientes); linea('Vencidos al ' + dia(r.fecha), r.vencidos);
+    linea('Promedio de días de atención', r.promedioDiasAtencion.toFixed(1));
+    d.appendChild(el('h4', 'Por estado')); Object.entries(r.porEstado).forEach(([k, v]) => d.appendChild(el('p', '• ' + k + ': ' + v)));
+    d.appendChild(el('h4', 'Por tipo de trámite')); Object.entries(r.porTipo).forEach(([k, v]) => d.appendChild(el('p', '• ' + k + ': ' + v)));
+    modal('Reporte general de la Mesa de Partes', d);
+  } catch (x) { aviso(x.message, 'error'); }
+});
+$('btnAyuda').addEventListener('click', () => {
+  const d = el('div');
+  [['1. Registro seguro', 'Ingrese el DNI de 8 dígitos. Por la Ley N.° 29733 el sistema guarda solo el DNI enmascarado y una huella criptográfica (HMAC) para validarlo.'],
+   ['2. Ciclo de vida del expediente', 'El flujo es estricto y no permite saltarse pasos: Recibido, Derivado, Atendido, Archivado.'],
+   ['3. Búsqueda y reportes', 'Busque por código (ESS-001) o use "Ver Reportes" para las estadísticas calculadas con LINQ.'],
+   ['4. Alertas de vencimiento', 'Indique cuántos días simular y pulse "Simular paso del tiempo": las alertas rojas aparecen cuando el gestor publica el evento.']]
+   .forEach(([t, p]) => { d.appendChild(el('h4', t)); d.appendChild(el('p', p)); });
+  modal('Ayuda - Mesa de Partes EsSalud', d);
+});
+$('modalOk').addEventListener('click', cerrar); $('modalX').addEventListener('click', cerrar);
+
+cambiarDetalle();
+cargar().catch((x) => aviso(x.message, 'error'));
+</script>
+</body>
+</html>
